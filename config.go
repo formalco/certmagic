@@ -1047,6 +1047,13 @@ func (cfg *Config) renewCert(ctx context.Context, name string, force, interactiv
 func (cfg *Config) generateCSR(privateKey crypto.PrivateKey, sans []string, useCN bool) (*x509.CertificateRequest, error) {
 	csrTemplate := new(x509.CertificateRequest)
 
+	// useCN is itself a hack for ZeroSSL API support
+	// as of 2026-07-02, ZeroSSL requires a Country field in the CSR
+	// https://github.com/caddyserver/certmagic/issues/389
+	if useCN {
+		csrTemplate.Subject.Country = []string{"US"}
+	}
+
 	for _, name := range sans {
 		// identifiers should be converted to punycode before going into the CSR
 		normalizedName, err := idna.ToASCII(name)
