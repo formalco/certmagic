@@ -65,6 +65,9 @@ type ZeroSSLIssuer struct {
 	// Delay between poll attempts.
 	PollInterval time.Duration
 
+	// Include the cross-signed root certificate in the downloaded bundle.
+	IncludeCrossSigned bool
+
 	// An optional (but highly recommended) logger.
 	Logger *zap.Logger
 }
@@ -193,7 +196,7 @@ func (iss *ZeroSSLIssuer) Issue(ctx context.Context, csr *x509.CertificateReques
 		return nil, fmt.Errorf("unexpected certificate status: %s", cert.Status)
 	}
 
-	bundle, err := client.DownloadCertificate(ctx, cert.ID, false)
+	bundle, err := client.DownloadCertificate(ctx, cert.ID, iss.IncludeCrossSigned)
 	if err != nil {
 		return nil, fmt.Errorf("downloading certificate: %v", err)
 	}
